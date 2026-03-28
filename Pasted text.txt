@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Qon Tomirlarida Moddalar Almashinuvi Biofizikasi</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Chosen Palette: Warm Neutrals with Crimson & Indigo Accents -->
+    <!-- Application Structure Plan: 
+        1. Hero Section: Introduces the topic and its biological significance.
+        2. Mexanizmlar (Mechanisms): A 3-column grid breaking down the qualitative insights (Diffusion, Bulk Flow, Transcytosis) for quick scanning.
+        3. Diffuziya va Fik Qonuni (Diffusion & Fick's Law): Textual/Analytical section explaining the primary formula with interactive parameter highlights.
+        4. Starling Kuchlari (Starling Forces) Dashboard: The core interactive quantitative section. Uses a dynamic Bar Chart to show Net Filtration Pressure across the capillary. Users can adjust hydrostatic and oncotic pressures via sliders to simulate conditions like Edema (Shish) or Dehydration, fulfilling the "Compare/Change/Simulate" goals.
+        This structure moves from basic qualitative concepts to complex quantitative interactions, ensuring a logical learning path.
+    -->
+    <!-- Visualization & Content Choices: 
+        - Goal: Inform (Mechanisms) -> Viz: CSS styled cards with Unicode icons -> Justification: Clean layout for textual concepts without relying on external images or SVG.
+        - Goal: Analyze (Fick's Law) -> Viz: Styled HTML formula with JS hover effects -> Justification: Highlights relationship between variables intuitively.
+        - Goal: Compare/Simulate (Starling Forces) -> Viz: Chart.js Bar Chart showing Net Filtration Pressure (NFP) + HTML Range Sliders -> Justification: Visually demonstrates the balance of forces and how changing variables (like blood pressure) directly causes physiological changes (Edema). Validated NO SVG/Mermaid.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <style>
+        /* Essential Chart Container Styling per Requirements */
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 350px;
+            max-height: 400px;
+        }
+        @media (max-width: 640px) {
+            .chart-container {
+                height: 250px;
+            }
+        }
+        
+        /* Custom aesthetics */
+        body {
+            background-color: #fcfbf9; /* Warm neutral background */
+            color: #1e293b;
+        }
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+        }
+        .formula-highlight {
+            transition: all 0.3s ease;
+            cursor: help;
+        }
+        .formula-highlight:hover {
+            background-color: #fef08a;
+            transform: scale(1.1);
+            display: inline-block;
+        }
+    </style>
+</head>
+<body class="antialiased font-sans flex flex-col min-h-screen">
+
+    <!-- Header / Navbar -->
+    <header class="bg-white shadow-sm sticky top-0 z-50">
+        <div class="max-w-6xl mx-auto px-4 py-4 flex justify-between items-center">
+            <div class="text-2xl font-bold text-rose-700 tracking-tight">
+                🩸 BioFizika<span class="text-slate-800">UZ</span>
+            </div>
+            <nav class="hidden md:flex space-x-6 text-sm font-medium text-slate-600">
+                <a href="#mexanizmlar" class="hover:text-rose-600 transition">Mexanizmlar</a>
+                <a href="#fik-qonuni" class="hover:text-rose-600 transition">Fik Qonuni</a>
+                <a href="#starling" class="hover:text-rose-600 transition">Starling Kuchlari</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-grow">
+        
+        <!-- Hero Section -->
+        <section class="max-w-6xl mx-auto px-4 py-12 md:py-20 text-center">
+            <h1 class="text-4xl md:text-5xl font-extrabold text-slate-900 mb-6 leading-tight">
+                Qon tomirlarida moddalar almashinuvining <br class="hidden md:block"> <span class="text-transparent bg-clip-text bg-gradient-to-r from-rose-600 to-indigo-600">Biofizikaviy Mexanizmlari</span>
+            </h1>
+            <p class="text-lg md:text-xl text-slate-600 max-w-3xl mx-auto leading-relaxed">
+                Kapillyarlar va to'qimalar orasidagi moddalar almashinuvi organizm hayoti uchun eng muhim jarayondir. Ushbu interaktiv qullanma orqali siz diffuziya qonuniyatlari, Starling bosimlari va shish (edema) kelib chiqishining biofizik sabablarini o'rganasiz.
+            </p>
+        </section>
+
+        <!-- Section 1: Mechanisms -->
+        <section id="mexanizmlar" class="max-w-6xl mx-auto px-4 py-12">
+            <div class="mb-8 border-l-4 border-rose-500 pl-4">
+                <h2 class="text-2xl font-bold text-slate-800">1. Asosiy Tashish Mexanizmlari</h2>
+                <p class="text-slate-600 mt-2">
+                    Ushbu bo'limda moddalarning kapillyar devori orqali o'tishining uchta asosiy usuli keltirilgan. Bu to'qimalarning oziqlanishi va chiqindilardan tozalanishi qanday amalga oshishini tushunish uchun tayanch hisoblanadi.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Card 1 -->
+                <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100 hover:shadow-md transition">
+                    <div class="text-4xl mb-4">💨</div>
+                    <h3 class="text-xl font-bold text-slate-800 mb-2">Diffuziya</h3>
+                    <p class="text-sm text-slate-600 mb-4">Eng muhim va katta hajmdagi mexanizm. Moddalar yuqori konsentratsiyadan past konsentratsiyaga qarab harakatlanadi.</p>
+                    <ul class="text-sm text-slate-500 space-y-1">
+                        <li>• <span class="font-semibold text-slate-700">Yog'da eruvchan:</span> O₂, CO₂ (to'g'ridan-to'g'ri)</li>
+                        <li>• <span class="font-semibold text-slate-700">Suvda eruvchan:</span> Ionlar, glyukoza (teshiklar orqali)</li>
+                    </ul>
+                </div>
+                <!-- Card 2 -->
+                <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100 hover:shadow-md transition">
+                    <div class="text-4xl mb-4">🌊</div>
+                    <h3 class="text-xl font-bold text-slate-800 mb-2">Ommaviy oqim (Bulk flow)</h3>
+                    <p class="text-sm text-slate-600 mb-4">Suyuqlik va unda erigan moddalarning bosimlar farqi (gidrostatik va onkotik) ta'sirida tomir va to'qima o'rtasida harakatlanishi.</p>
+                    <ul class="text-sm text-slate-500 space-y-1">
+                        <li>• <span class="font-semibold text-slate-700">Filtratsiya:</span> Suyuqlik to'qimaga chiqishi.</li>
+                        <li>• <span class="font-semibold text-slate-700">Reabsorbsiya:</span> Suyuqlik qonga qaytishi.</li>
+                    </ul>
+                </div>
+                <!-- Card 3 -->
+                <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100 hover:shadow-md transition">
+                    <div class="text-4xl mb-4">📦</div>
+                    <h3 class="text-xl font-bold text-slate-800 mb-2">Transsitioz</h3>
+                    <p class="text-sm text-slate-600 mb-4">Katta molekulyar moddalar (masalan, yirik oqsillar, gormonlar) vezikulalar ichiga o'ralib, endoteliy hujayrasi orqali tashilishi.</p>
+                    <div class="mt-4 inline-block px-3 py-1 bg-indigo-50 text-indigo-700 text-xs rounded-full font-medium">Mikropinositoz deb ham ataladi</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 2: Fick's Law -->
+        <section id="fik-qonuni" class="bg-slate-50 py-16 border-y border-slate-200">
+            <div class="max-w-6xl mx-auto px-4">
+                <div class="mb-8 border-l-4 border-indigo-500 pl-4">
+                    <h2 class="text-2xl font-bold text-slate-800">2. Diffuziya va Fik Qonuni</h2>
+                    <p class="text-slate-600 mt-2">
+                        Diffuziya tezligini matematik ifodalovchi qonun. Bu qonun to'siqning qalinligi va moddalar konsentratsiyasi almashinuvga qanday ta'sir qilishini ko'rsatadi. Harflar ustiga kursorni olib boring.
+                    </p>
+                </div>
+
+                <div class="flex flex-col md:flex-row items-center justify-between gap-12">
+                    <div class="md:w-1/2">
+                        <div class="text-5xl md:text-6xl font-serif text-center md:text-left text-slate-800 tracking-wider">
+                            <span class="formula-highlight px-2 rounded" onmouseover="showDesc('J')" onmouseout="hideDesc()">J</span> 
+                            = 
+                            -<span class="formula-highlight px-2 rounded" onmouseover="showDesc('D')" onmouseout="hideDesc()">D</span> 
+                            (
+                            <span class="formula-highlight px-2 rounded border-b-2 border-slate-800" onmouseover="showDesc('dC')" onmouseout="hideDesc()">ΔC</span> 
+                            / 
+                            <span class="formula-highlight px-2 rounded" onmouseover="showDesc('dx')" onmouseout="hideDesc()">Δx</span>
+                            )
+                        </div>
+                        <div id="formula-desc" class="mt-8 p-4 bg-white rounded-xl shadow-sm border border-indigo-100 min-h-[100px] flex items-center justify-center text-center text-slate-700 font-medium">
+                            Tenglama elementlari haqida ma'lumot olish uchun formuladagi harflar ustiga kursorni olib boring.
+                        </div>
+                    </div>
+                    <div class="md:w-1/2 space-y-4 text-slate-600">
+                        <p><strong>Fikning birinchi qonuni</strong> fizika va biologiyada modda oqimini tavsiflaydi. Qon tomirlarida (masalan, kislorodning eritritsitdan to'qimaga o'tishi) bu qonun hal qiluvchi ahamiyatga ega.</p>
+                        <p>💡 <span class="font-semibold text-rose-600">Jismoniy mashqlar paytida:</span> Zaxiradagi kapillyarlar ochiladi, bu diffuziya maydonini keskin kattalashtiradi va Fik qonuniga muvofiq, kislorod oqimi (J) bir necha bor ortadi.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 3: Interactive Starling Forces -->
+        <section id="starling" class="max-w-6xl mx-auto px-4 py-16">
+            <div class="mb-8 border-l-4 border-teal-500 pl-4">
+                <h2 class="text-2xl font-bold text-slate-800">3. Starling Kuchlari va Shish (Edema) Simulyatori</h2>
+                <p class="text-slate-600 mt-2">
+                    Kapillyar devori bo'ylab suyuqlik harakati 4 ta asosiy bosim (Starling kuchlari) muvozanatiga bog'liq. Quyidagi simulyatorda qon bosimi va oqsillar miqdorini o'zgartirib, to'qimalarda qanday qilib <strong>shish (edema)</strong> yoki degidratatsiya yuzaga kelishini kuzating.
+                </p>
+            </div>
+
+            <div class="bg-white rounded-3xl p-6 md:p-8 shadow-lg border border-slate-200">
+                <div class="flex flex-col lg:flex-row gap-8">
+                    
+                    <!-- Controls Column -->
+                    <div class="lg:w-1/3 flex flex-col space-y-6">
+                        
+                        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-100">
+                            <h3 class="font-bold text-slate-800 mb-4 flex items-center gap-2">
+                                🎛️ Boshqaruv paneli
+                            </h3>
+                            
+                            <!-- Slider 1 -->
+                            <div class="mb-6">
+                                <label class="flex justify-between text-sm font-medium text-slate-700 mb-1">
+                                    <span>Kapillyar Gidrostatik Bosimi (Arterial P<sub>c</sub>)</span>
+                                    <span id="pc-val" class="text-rose-600 font-bold">35 mmHg</span>
+                                </label>
+                                <input type="range" id="pc-slider" min="15" max="55" value="35" step="1" class="w-full accent-rose-600 h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer">
+                                <p class="text-xs text-slate-500 mt-1">Suyuqlikni tomirdan tashqariga itaradi (Qon bosimiga bog'liq).</p>
+                            </div>
+
+                            <!-- Slider 2 -->
+                            <div class="mb-4">
+                                <label class="flex justify-between text-sm font-medium text-slate-700 mb-1">
+                                    <span>Qonning Onkotik Bosimi (π<sub>c</sub>)</span>
+                                    <span id="pic-val" class="text-indigo-600 font-bold">25 mmHg</span>
+                                </label>
+                                <input type="range" id="pic-slider" min="10" max="40" value="25" step="1" class="w-full accent-indigo-600 h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer">
+                                <p class="text-xs text-slate-500 mt-1">Suyuqlikni tomir ichiga tortadi (Plazma oqsillari, asosan albumin).</p>
+                            </div>
+                        </div>
+
+                        <!-- Status Box -->
+                        <div id="status-box" class="p-4 rounded-2xl border-2 border-emerald-500 bg-emerald-50 text-center transition-colors duration-300">
+                            <h4 class="font-bold text-lg mb-1" id="status-title">✅ Normal Holat</h4>
+                            <p class="text-sm text-slate-600" id="status-desc">
+                                Arterial uchida filtratsiya, venoz uchida reabsorbsiya muvozanatda. Kichik ortiqcha suyuqlik limfa orqali qaytadi.
+                            </p>
+                        </div>
+
+                    </div>
+
+                    <!-- Chart Column -->
+                    <div class="lg:w-2/3">
+                        <div class="flex flex-col h-full justify-between">
+                            <div class="text-center mb-4">
+                                <h3 class="font-bold text-slate-800">Net (Aniq) Filtratsiya Bosimi Kapillyar Bo'ylab</h3>
+                                <p class="text-xs text-slate-500">NFP = (P<sub>c</sub> - P<sub>i</sub>) - (π<sub>c</sub> - π<sub>i</sub>)</p>
+                            </div>
+                            
+                            <!-- MANDATORY CHART CONTAINER -->
+                            <div class="chart-container">
+                                <canvas id="starlingChart"></canvas>
+                            </div>
+
+                            <div class="mt-4 grid grid-cols-2 gap-4 text-center">
+                                <div class="bg-rose-50 rounded-lg p-2 border border-rose-100">
+                                    <div class="text-xs text-rose-800 font-semibold uppercase">Filtratsiya (Chiqish)</div>
+                                    <div class="text-sm text-slate-600">Arterial uchida ustun</div>
+                                </div>
+                                <div class="bg-indigo-50 rounded-lg p-2 border border-indigo-100">
+                                    <div class="text-xs text-indigo-800 font-semibold uppercase">Reabsorbsiya (Qaytish)</div>
+                                    <div class="text-sm text-slate-600">Venoz uchida ustun</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- Summary Section -->
+        <section class="bg-slate-800 text-white py-12 mt-8">
+            <div class="max-w-4xl mx-auto px-4 text-center">
+                <h2 class="text-2xl font-bold mb-4">Xulosa: Nima uchun bu muhim?</h2>
+                <p class="text-slate-300 leading-relaxed mb-6">
+                    Biofizik nuqtai nazardan, bizning to'qimalarimizdagi har bir hujayra hayoti asosan bosim gradientlariga (Starling) va konsentratsiya farqlariga (Fik) asoslangan avtomatlashtirilgan mikro-suv tizimi orqali ta'minlanadi. Bu parametrlar biroz o'zgarsa, tibbiyotda og'ir oqibatlarga (shishlar, qon bosimi tushib ketishi) olib kelishi mumkin.
+                </p>
+                <div class="flex justify-center space-x-4">
+                    <span class="px-4 py-2 bg-slate-700 rounded-full text-sm font-medium">🔬 Biofizika</span>
+                    <span class="px-4 py-2 bg-slate-700 rounded-full text-sm font-medium">🩺 Fiziologiya</span>
+                    <span class="px-4 py-2 bg-slate-700 rounded-full text-sm font-medium">💧 Gemodinamika</span>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-slate-900 py-6 text-center text-slate-500 text-sm">
+        <p>Qon tomirlari biofizikasi - Interaktiv ta'lim portali &copy; 2023</p>
+    </footer>
+
+    <!-- Interactive Logic -->
+    <script>
+        // --- 1. Fick's Law Interactivity ---
+        const descBox = document.getElementById('formula-desc');
+        const descriptions = {
+            'J': '<span class="text-lg font-bold text-rose-600">J (Oqim tezligi)</span><br>Vaqt birligida maydon birligidan o\'tayotgan modda miqdori. Bizning maqsadimiz.',
+            'D': '<span class="text-lg font-bold text-indigo-600">D (Diffuziya koeffitsiyenti)</span><br>Moddaning tabiati (kattaligi, eruvchanligi) va muhit qovushqoqligiga bog\'liq o\'zgarmas miqdor.',
+            'dC': '<span class="text-lg font-bold text-teal-600">ΔC (Konsentratsiyalar farqi)</span><br>Tomir ichi va tashqarisidagi modda konsentratsiyalari farqi. Qancha katta bo\'lsa, diffuziya shuncha tez bo\'ladi.',
+            'dx': '<span class="text-lg font-bold text-amber-600">Δx (Masofa/Qalinlik)</span><br>Kapillyar devorining qalinligi. Qalinlik ortsa (masalan, fibrozda), diffuziya sekinlashadi (shuning uchun bo\'luvchida).'
+        };
+
+        function showDesc(key) {
+            descBox.innerHTML = descriptions[key];
+            descBox.classList.add('bg-indigo-50', 'border-indigo-300');
+        }
+
+        function hideDesc() {
+            descBox.innerHTML = "Tenglama elementlari haqida ma'lumot olish uchun formuladagi harflar ustiga kursorni olib boring.";
+            descBox.classList.remove('bg-indigo-50', 'border-indigo-300');
+        }
+
+        // --- 2. Starling Forces Simulator (Chart.js) ---
+        
+        // Constants (simplified for educational purposes)
+        const Pi = 0;  // Interstitial Hydrostatic Pressure (often ~0 or slightly negative)
+        const Pii = 3; // Interstitial Oncotic Pressure
+
+        // State variables
+        let Pc_arterial = 35; // Capillary Hydrostatic Pressure at arterial end
+        let Pc_venous = 15;   // Drops along the capillary
+        let Pic = 25;         // Capillary Oncotic Pressure (constant along capillary)
+
+        // Calculate NFP (Net Filtration Pressure)
+        // NFP = (Pc - Pi) - (Pic - Pii)
+        function calcNFP(Pc, Pic) {
+            return (Pc - Pi) - (Pic - Pii);
+        }
+
+        // Chart Initialization
+        const ctx = document.getElementById('starlingChart').getContext('2d');
+        const starlingChart = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: ['Arterial Uch', 'O\'rta qism', 'Venoz Uch'],
+                datasets: [{
+                    label: 'Net Filtratsiya Bosimi (mmHg)',
+                    data: [
+                        calcNFP(Pc_arterial, Pic), 
+                        calcNFP((Pc_arterial+Pc_venous)/2, Pic), 
+                        calcNFP(Pc_venous, Pic)
+                    ],
+                    backgroundColor: function(context) {
+                        const index = context.dataIndex;
+                        const value = context.dataset.data[index];
+                        // Red/Pink for Filtration (Positive), Blue for Reabsorption (Negative)
+                        return value > 0 ? 'rgba(225, 29, 72, 0.7)' : 'rgba(79, 70, 229, 0.7)';
+                    },
+                    borderColor: function(context) {
+                        const index = context.dataIndex;
+                        const value = context.dataset.data[index];
+                        return value > 0 ? 'rgba(159, 18, 57, 1)' : 'rgba(49, 46, 129, 1)';
+                    },
+                    borderWidth: 1,
+                    borderRadius: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false, // CRITICAL for chart-container styling to work
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                let val = context.parsed.y;
+                                let type = val > 0 ? 'Filtratsiya (Chiqish)' : 'Reabsorbsiya (Qaytish)';
+                                return `${val.toFixed(1)} mmHg (${type})`;
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        title: { display: true, text: 'Bosim (mmHg)' },
+                        min: -25,
+                        max: 25,
+                        grid: { color: (ctx) => ctx.tick.value === 0 ? '#000' : '#e2e8f0', lineWidth: (ctx) => ctx.tick.value === 0 ? 2 : 1 }
+                    }
+                }
+            }
+        });
+
+        // DOM Elements for Controls
+        const pcSlider = document.getElementById('pc-slider');
+        const pcValDisplay = document.getElementById('pc-val');
+        const picSlider = document.getElementById('pic-slider');
+        const picValDisplay = document.getElementById('pic-val');
+        
+        const statusBox = document.getElementById('status-box');
+        const statusTitle = document.getElementById('status-title');
+        const statusDesc = document.getElementById('status-desc');
+
+        // Update logic
+        function updateSimulation() {
+            // Get values
+            Pc_arterial = parseInt(pcSlider.value);
+            // Simulate realistic drop in capillary: venous end is usually 20mmHg lower than arterial
+            Pc_venous = Math.max(5, Pc_arterial - 20); 
+            Pic = parseInt(picSlider.value);
+
+            // Update Text Displays
+            pcValDisplay.innerText = `${Pc_arterial} mmHg`;
+            picValDisplay.innerText = `${Pic} mmHg`;
+
+            // Calculate new NFP values
+            const nfpArt = calcNFP(Pc_arterial, Pic);
+            const nfpMid = calcNFP((Pc_arterial+Pc_venous)/2, Pic);
+            const nfpVen = calcNFP(Pc_venous, Pic);
+
+            // Update Chart
+            starlingChart.data.datasets[0].data = [nfpArt, nfpMid, nfpVen];
+            starlingChart.update();
+
+            // Evaluate Clinical Status
+            // Calculate total net fluid movement area (simplified)
+            const netFluidArea = nfpArt + nfpMid + nfpVen;
+
+            statusBox.className = "p-4 rounded-2xl border-2 transition-colors duration-300 text-center";
+
+            if (netFluidArea > 10 || nfpVen > 0) {
+                // Edema: Too much filtration, not enough reabsorption
+                statusBox.classList.add("border-rose-500", "bg-rose-50");
+                statusTitle.innerHTML = "⚠️ Shish (Edema) Xavfi";
+                statusTitle.className = "font-bold text-lg mb-1 text-rose-700";
+                
+                let reason = "";
+                if (Pc_arterial > 40) reason = "Yuqori gidrostatik bosim (Gipertenziya) suyuqlikni to'qimaga qattiq itarmoqda.";
+                else if (Pic < 20) reason = "Qonda oqsil yetishmovchiligi (Gipoproteinemiya) suyuqlikni ushlab tura olmayapti.";
+                else reason = "Filtratsiya reabsorbsiyadan keskin yuqori, to'qimalarda suyuqlik yig'ilmoqda.";
+                
+                statusDesc.innerText = reason;
+                statusDesc.className = "text-sm text-rose-800";
+            } else if (netFluidArea < -10) {
+                // Dehydration/Fluid Resuscitation: High reabsorption
+                statusBox.classList.add("border-indigo-500", "bg-indigo-50");
+                statusTitle.innerHTML = "🏜️ Degidratatsiya / Suyuqlik Yutilishi";
+                statusTitle.className = "font-bold text-lg mb-1 text-indigo-700";
+                statusDesc.innerText = "Reabsorbsiya juda kuchli. Qon oqsillari yuqori yoki qon bosimi past bo'lgani uchun to'qimadan suyuqlik qonga o'tmoqda.";
+                statusDesc.className = "text-sm text-indigo-800";
+            } else {
+                // Normal
+                statusBox.classList.add("border-emerald-500", "bg-emerald-50");
+                statusTitle.innerHTML = "✅ Normal Fiziologik Holat";
+                statusTitle.className = "font-bold text-lg mb-1 text-emerald-700";
+                statusDesc.innerText = "Arterial uchida oziq moddalar chiqishi va venoz uchida chiqindilar/suyuqlik qaytishi muvozanatda.";
+                statusDesc.className = "text-sm text-emerald-800";
+            }
+        }
+
+        // Event Listeners
+        pcSlider.addEventListener('input', updateSimulation);
+        picSlider.addEventListener('input', updateSimulation);
+
+        // Initial call
+        updateSimulation();
+
+    </script>
+</body>
+</html>
